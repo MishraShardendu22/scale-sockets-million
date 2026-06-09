@@ -33,7 +33,6 @@ func WSHandler(w http.ResponseWriter, r *http.Request) {
 		// msg, op, err := wsutil.ReadClientData(conn)
 
 		msg, _, err := wsutil.ReadClientData(conn)
-
 		if err != nil {
 			log.Println("Disconnected")
 			break
