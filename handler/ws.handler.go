@@ -6,7 +6,11 @@ import (
 
 	"github.com/gobwas/ws"
 	"github.com/gobwas/ws/wsutil"
+
+	wsHub "github.com/MishraShardendu22/scale-sockets-millions/internal/websocket"
 )
+
+var hub = wsHub.NewHub()
 
 func WSHandler(w http.ResponseWriter, r *http.Request) {
 	conn, _, _, err := ws.UpgradeHTTP(r, w)
@@ -15,25 +19,30 @@ func WSHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	defer conn.Close()
+	hub.AddClient(conn)
 	log.Println("Client connected")
 
+	defer func() {
+		hub.RemoveClient(conn)
+		conn.Close()
+		log.Println("Client disconnected")
+	}()
+
 	for {
-		// ye basically reads the message from the client(browser)
-		msg, op, err := wsutil.ReadClientData(conn)
+		// op → websocket frame type
+		// msg, op, err := wsutil.ReadClientData(conn)
+
+		msg, _, err := wsutil.ReadClientData(conn)
+
 		if err != nil {
 			log.Println("Disconnected")
 			break
 		}
 
 		log.Printf("Message: %s\n", msg)
-		
-		// and then writes the same message back to the client(browser)
-		err = wsutil.WriteServerMessage(conn, op, msg)
-		if err != nil {
-			log.Println(err)
-			break
-		}
+
+		// Broadcast to all OTHER connected clients
+		hub.Broadcast(conn, msg)
 	}
 }
 
