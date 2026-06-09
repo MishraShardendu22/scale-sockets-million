@@ -1,0 +1,18 @@
+package views
+
+templ Front() {
+	<html>
+		<head>
+			<title>Go Realtime</title>
+			<script src="/static/app.js"></script>
+		</head>
+		<body>
+			<h1>Realtime Chat</h1>
+
+			<input id="msg" type="text" />
+			<button onclick="sendMessage()">Send</button>
+
+			<ul id="messages"></ul>
+		</body>
+	</html>
+}
