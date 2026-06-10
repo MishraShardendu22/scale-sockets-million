@@ -12,7 +12,6 @@ var PORT = os.Getenv("PORT")
 
 func main() {
 	log.Println("Scaling to a Million Web Sockets with Go")
-
 	app := http.NewServeMux()
 
 	// Curious about why we dont pass "w http.ResponseWriter, r *http.Request" in function,
