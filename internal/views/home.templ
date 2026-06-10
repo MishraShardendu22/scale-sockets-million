@@ -1,16 +1,25 @@
 package views
 
-templ Front() {
+templ Home() {
+	<!DOCTYPE html>
 	<html>
 		<head>
-			<title>Go Realtime</title>
+			<title>Scale Sockets</title>
 			<script src="/static/app.js"></script>
 		</head>
+
 		<body>
 			<h1>Realtime Chat</h1>
 
-			<input id="msg" type="text" />
-			<button onclick="sendMessage()">Send</button>
+			<input
+				id="msg"
+				type="text"
+				placeholder="message"
+			/>
+
+			<button onclick="sendMessage()">
+				Send
+			</button>
 
 			<ul id="messages"></ul>
 		</body>

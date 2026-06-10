@@ -1,6 +1,8 @@
-const ws = new WebSocket(`ws://${location.host}/ws`);
+const protocol = location.protocol === "https:" ? "wss" : "ws";
+const ws = new WebSocket(`${protocol}://${location.host}/ws`);
 
-console.log("Current host:", location.host);
+const input = document.getElementById("msg");
+const messages = document.getElementById("messages");
 
 ws.onopen = () => {
     console.log("connected");
@@ -9,20 +11,29 @@ ws.onopen = () => {
 ws.onmessage = (event) => {
     const li = document.createElement("li");
     li.innerText = event.data;
-    document.getElementById("messages").appendChild(li);
+    messages.appendChild(li);
 };
 
 ws.onclose = () => {
     console.log("disconnected");
 };
 
-function sendMessage() {
-    const input = document.getElementById("msg");
+ws.onerror = (err) => {
+    console.error(err);
+};
 
-    if (!input.value) {
+function sendMessage() {
+    const value = input.value.trim();
+    if (!value) {
         return;
     }
 
-    ws.send(input.value);
+    ws.send(value);
     input.value = "";
 }
+
+input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+        sendMessage();
+    }
+});

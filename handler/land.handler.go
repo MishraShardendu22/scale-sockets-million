@@ -7,5 +7,5 @@ import (
 )
 
 func LanderHandler(w http.ResponseWriter, r *http.Request) {
-	views.Front().Render(r.Context(), w)
+	views.Home().Render(r.Context(), w)
 }

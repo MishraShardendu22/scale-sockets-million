@@ -19,20 +19,25 @@ func WSHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	hub.AddClient(conn)
+	client := &wsHub.Client{
+		Conn:     conn,
+		Room:     "global",
+		Username: "anonymous",
+	}
+
+	hub.AddClient(client)
 	log.Println("Client connected")
 
 	defer func() {
-		hub.RemoveClient(conn)
-		conn.Close()
+		// Previously:
+		// hub.RemoveClient(conn)
+		hub.RemoveClient(client)
+
 		log.Println("Client disconnected")
 	}()
 
 	for {
-		// op → websocket frame type
-		// msg, op, err := wsutil.ReadClientData(conn)
-
-		msg, _, err := wsutil.ReadClientData(conn)
+		msg, _, err := wsutil.ReadClientData(client.Conn)
 		if err != nil {
 			log.Println("Disconnected")
 			break
@@ -40,8 +45,9 @@ func WSHandler(w http.ResponseWriter, r *http.Request) {
 
 		log.Printf("Message: %s\n", msg)
 
-		// Broadcast to ALL connected clients
-		hub.Broadcast(msg)
+		// Previously:
+		// hub.Broadcast(conn, msg)
+		hub.Broadcast(client.Room, msg)
 	}
 }
 
