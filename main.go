@@ -3,9 +3,12 @@ package main
 import (
 	"log"
 	"net/http"
+	"os"
 
 	"github.com/MishraShardendu22/scale-sockets-millions/handler"
 )
+
+var PORT = os.Getenv("PORT")
 
 func main() {
 	log.Println("Scaling to a Million Web Sockets with Go")
@@ -21,7 +24,7 @@ func main() {
 	app.HandleFunc("/ws", handler.WSHandler)
 
 	server := &http.Server{
-		Addr:    ":8080",
+		Addr:    ":" + PORT,
 		Handler: app,
 	}
 

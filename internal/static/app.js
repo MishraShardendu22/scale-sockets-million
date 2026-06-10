@@ -1,4 +1,6 @@
-const ws = new WebSocket("ws://localhost:8080/ws");
+const ws = new WebSocket(`ws://${location.host}/ws`);
+
+console.log("Current host:", location.host);
 
 ws.onopen = () => {
     console.log("connected");
@@ -16,10 +18,11 @@ ws.onclose = () => {
 
 function sendMessage() {
     const input = document.getElementById("msg");
+
     if (!input.value) {
         return;
     }
-    
+
     ws.send(input.value);
     input.value = "";
 }

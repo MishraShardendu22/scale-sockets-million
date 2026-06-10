@@ -40,8 +40,8 @@ func WSHandler(w http.ResponseWriter, r *http.Request) {
 
 		log.Printf("Message: %s\n", msg)
 
-		// Broadcast to all OTHER connected clients
-		hub.Broadcast(conn, msg)
+		// Broadcast to ALL connected clients
+		hub.Broadcast(msg)
 	}
 }
 
