@@ -7,10 +7,12 @@ import (
 	"github.com/gobwas/ws"
 	"github.com/gobwas/ws/wsutil"
 
+	"github.com/MishraShardendu22/scale-sockets-millions/internal/redis"
 	wsHub "github.com/MishraShardendu22/scale-sockets-millions/internal/websocket"
 )
 
-var hub = wsHub.NewHub()
+var Hub = wsHub.NewHub()
+var PubSub = redis.NewPubSub()
 
 func WSHandler(w http.ResponseWriter, r *http.Request) {
 	conn, _, _, err := ws.UpgradeHTTP(r, w)
@@ -25,13 +27,13 @@ func WSHandler(w http.ResponseWriter, r *http.Request) {
 		Username: "anonymous",
 	}
 
-	hub.AddClient(client)
+	Hub.AddClient(client)
 	log.Println("Client connected")
 
 	defer func() {
 		// Previously:
 		// hub.RemoveClient(conn)
-		hub.RemoveClient(client)
+		Hub.RemoveClient(client)
 
 		log.Println("Client disconnected")
 	}()
@@ -47,7 +49,11 @@ func WSHandler(w http.ResponseWriter, r *http.Request) {
 
 		// Previously:
 		// hub.Broadcast(conn, msg)
-		hub.Broadcast(client.Room, msg)
+
+		// Previously:
+		// hub.Broadcast(client.Room, msg)
+
+		PubSub.Publish(client.Room, string(msg))
 	}
 }
 

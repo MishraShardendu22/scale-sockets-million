@@ -23,6 +23,19 @@ func main() {
 	app.HandleFunc("/", handler.LanderHandler)
 	app.HandleFunc("/ws", handler.WSHandler)
 
+	sub := handler.PubSub.Subscribe("global")
+
+	ch := sub.Channel()
+
+	go func() {
+		for msg := range ch {
+			handler.Hub.Broadcast(
+				"global",
+				[]byte(msg.Payload),
+			)
+		}
+	}()
+
 	server := &http.Server{
 		Addr:    ":" + PORT,
 		Handler: app,

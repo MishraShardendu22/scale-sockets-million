@@ -1,39 +1,54 @@
-const protocol = location.protocol === "https:" ? "wss" : "ws";
-const ws = new WebSocket(`${protocol}://${location.host}/ws`);
+if (window.scaleSocketsAppLoaded) {
+    console.warn("scale sockets app already initialized");
+} else {
+    window.scaleSocketsAppLoaded = true;
 
-const input = document.getElementById("msg");
-const messages = document.getElementById("messages");
+    document.addEventListener("DOMContentLoaded", () => {
+        const input = document.getElementById("msg");
+        const messages = document.getElementById("messages");
 
-ws.onopen = () => {
-    console.log("connected");
-};
+        if (!input || !messages) {
+            console.error("Missing DOM elements: #msg or #messages");
+            return;
+        }
 
-ws.onmessage = (event) => {
-    const li = document.createElement("li");
-    li.innerText = event.data;
-    messages.appendChild(li);
-};
+        const protocol = location.protocol === "https:" ? "wss" : "ws";
+        const ws = new WebSocket(`${protocol}://${location.host}/ws`);
 
-ws.onclose = () => {
-    console.log("disconnected");
-};
+        ws.onopen = () => {
+            console.log("connected");
+        };
 
-ws.onerror = (err) => {
-    console.error(err);
-};
+        ws.onmessage = (event) => {
+            const li = document.createElement("li");
+            li.innerText = event.data;
+            messages.appendChild(li);
+        };
 
-function sendMessage() {
-    const value = input.value.trim();
-    if (!value) {
-        return;
-    }
+        ws.onclose = () => {
+            console.log("disconnected");
+        };
 
-    ws.send(value);
-    input.value = "";
+        ws.onerror = (err) => {
+            console.error(err);
+        };
+
+        function sendMessage() {
+            const value = input.value.trim();
+            if (!value) {
+                return;
+            }
+
+            ws.send(value);
+            input.value = "";
+        }
+
+        input.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+                sendMessage();
+            }
+        });
+
+        window.sendMessage = sendMessage;
+    });
 }
-
-input.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
-        sendMessage();
-    }
-});
